@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>二手集市</title>
-<meta name="claude:search" content="A Chinese second-hand marketplace page where people list used items for sale and browse what others are selling. Visitors search, filter by category, sort by price, save favourites, open an item for details and copy the seller's contact; sellers post, edit, mark as sold or delete listings with photos. Looks like a market stall with a red striped awning and yellow price tags. Also: 二手买卖, 闲置交易, classifieds, flea market.">
+<meta name="description" content="注册后就能发布闲置和求购信息的二手交易网站。">
+<meta name="claude:search" content="A Chinese second-hand marketplace website where registered members post items for sale and wanted ads, and anyone can browse. Visitors search, filter by category, sort by price, open an item; members sign up, save favourites, see contacts, post with photos, edit, mark as done, delete or report. Market stall look with a red striped awning and yellow price tags. Also: 二手买卖, 闲置, 求购, classifieds.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
@@ -62,141 +63,44 @@ dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 8px;margin:14px 
 .con{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.con b{overflow-wrap:anywhere}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .pri{background:var(--red);color:#fff;border:0;font-weight:700}
-#post label.f{display:block;margin-top:14px;font-weight:500}.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;border:1px solid light-dark(#a58f89,#7b5f58);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:46px;font-weight:400}
+label.f{display:block;margin-top:14px;font-weight:500}.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;border:1px solid light-dark(#a58f89,#7b5f58);border-radius:8px;background:var(--bg);padding:10px 12px;min-height:46px;font-weight:400}
 .h{color:var(--dim);font-size:14px;font-weight:400;margin:4px 0 0}
 #shots{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.sh{position:relative;width:88px;height:88px}.sh img{width:100%;height:100%;object-fit:cover;border-radius:8px}.sh button{position:absolute;inset:0 0 auto auto;min-height:32px;width:32px;padding:0;border:0;background:#25110e;color:#fff;border-radius:0 8px}
 .add{width:88px;height:88px;border:2px dashed var(--dim);border-radius:8px;display:grid;place-content:center;text-align:center;font-size:14px;cursor:pointer}.add:focus-within{outline:3px solid #2f7de1}.add input{position:absolute;opacity:0;width:1px;height:1px}
 .err{color:var(--link);font-weight:500;margin:12px 0 0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#25110e;color:#fff;padding:10px 18px;border-radius:8px;z-index:9;border:1px solid #fff4}
+.top .who{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.top .who button.lk{border:0;background:none;color:#fff;padding:0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.top .who{order:4;flex-basis:100%;justify-content:space-between}.top .who.out{order:0;flex-basis:auto}}
+.tag.w0{background:#1d4f91;color:#fff}.tag.w0::before{background:#fff}
+.want .pic{background:#dcebfa;color:#123a6e;display:grid;place-content:center;text-align:center;padding:18px}.want .pic b{font-size:20px;line-height:1.4;overflow-wrap:anywhere}
+.demo{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:14px;margin-top:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--dim);font-size:14px}footer p{max-width:70ch;margin:0}
+#auth{width:min(440px,calc(100vw - 24px))}h1{white-space:nowrap}@media(max-width:560px){h1{font-size:32px}.sell{padding:0 14px}}
 </style></head><body>
-<header><div class="top"><div class="w"><h1>二手集市</h1><form id="sf" role="search"><input id="q" type="search" placeholder="搜物品、描述或地点" aria-label="搜索" autocomplete="off"></form><button class="sell" id="sell">发布闲置</button></div></div><div class="awnw"><div class="awn"></div></div></header>
+<header><div class="top"><div class="w"><h1>二手集市</h1><form id="sf" role="search"><input id="q" type="search" placeholder="搜物品、描述或地点" aria-label="搜索" autocomplete="off"></form><button class="sell" id="sell">发布信息</button><div class="who out" id="who"></div></div></div><div class="awnw"><div class="awn"></div></div></header>
 <main class="w">
-<div class="bar"><div class="scroll" id="tabs"></div><div class="right"><label class="ck"><input type="checkbox" id="hide">隐藏已售</label><select id="sort" aria-label="排序"><option value="new">最新发布</option><option value="lo">价格从低到高</option><option value="hi">价格从高到低</option></select></div></div>
+<p class="demo" id="demo" hidden>这是预览：商品是示例，注册和发布只在当前页面有效，刷新后会消失。请不要输入真实密码。</p>
+<div class="bar"><div class="scroll" id="tabs"></div><div class="right"><label class="ck"><input type="checkbox" id="hide">隐藏已完成</label><select id="sort" aria-label="排序"><option value="new">最新发布</option><option value="lo">价格从低到高</option><option value="hi">价格从高到低</option></select></div></div>
 <div class="scroll" id="cats" style="margin-top:2px"></div>
-<div class="note" style="margin-top:12px"><span id="count" role="status">正在读取商品…</span><span id="smp" hidden>带“示例”的是样品，仅供看效果。 <button id="clear">清除示例</button></span></div>
+<div class="note" style="margin-top:12px"><span id="count" role="status">正在读取…</span><button id="again" hidden>重试</button></div>
 <div id="grid"></div><div id="empty" class="empty" hidden></div>
 </main>
-<dialog id="item" aria-label="商品详情"><div class="in" id="body"></div></dialog>
+<footer class="w"><p>交易由买卖双方自行联系和完成，本站不经手付款。见面交易请选公共场所，先验货再付款。</p></footer>
+<dialog id="item" aria-label="详情"><div class="in" id="body"></div></dialog>
+<dialog id="auth" aria-labelledby="aut"><form class="in" id="af" novalidate><div class="hd"><h2 id="aut">登录</h2><button type="button" data-x>关闭</button></div><p class="h" id="awhy"></p>
+<label class="f" id="nl">昵称<input id="name" maxlength="20" autocomplete="nickname"></label><label class="f">邮箱<input id="email" type="email" autocomplete="email"></label><label class="f">密码<input id="password" type="password"></label><p class="h" id="pwh">至少 8 位。</p>
+<p class="err" id="ae" role="alert" hidden></p><div class="act" style="align-items:center"><button class="pri" id="ago"></button><button type="button" class="txt" id="aswap"></button></div></form></dialog>
 <dialog id="post" aria-labelledby="pt"><form class="in" id="pf" novalidate>
-<div class="hd"><h2 id="pt">发布闲置</h2><button type="button" data-x>关闭</button></div>
-<div id="ph"><p style="margin:14px 0 0;font-weight:500">照片（最多 4 张，第一张作封面）</p><div id="shots"></div></div>
-<label class="f">标题<input id="title" maxlength="40" placeholder="例如：九成新台灯，三档调光"></label>
-<div class="two" style="gap:0 14px;grid-template-columns:repeat(2,minmax(0,1fr))"><label class="f">售价（元）<input id="price" inputmode="decimal" placeholder="填 0 表示免费送"></label><label class="f">原价（选填）<input id="orig" inputmode="decimal"></label><label class="f">分类<select id="cat"></select></label><label class="f">成色<select id="cond"></select></label></div>
+<div class="hd"><h2 id="pt">发布信息</h2><button type="button" data-x>关闭</button></div>
+<div class="seg"><button type="button" data-kind="sell">我要出售</button><button type="button" data-kind="want">我要求购</button></div>
+<p style="margin:14px 0 0;font-weight:500">照片（最多 4 张，第一张作封面）</p><div id="shots"></div>
+<label class="f">标题<input id="title" maxlength="40"></label>
+<div class="two" style="gap:0 14px;grid-template-columns:repeat(2,minmax(0,1fr))"><label class="f"><span id="prl"></span><input id="price" inputmode="decimal"></label><label class="f" data-s>原价（选填）<input id="orig" inputmode="decimal"></label><label class="f">分类<select id="cat"></select></label><label class="f" data-s>成色<select id="cond"></select></label></div>
 <label class="f">交易地点<input id="place" maxlength="40" placeholder="例如：地铁站面交，或可邮寄"></label>
-<label class="f">描述<textarea id="desc" rows="4" maxlength="1000" placeholder="买了多久、有没有瑕疵、配件是否齐全"></textarea></label>
-<label class="f">联系方式<input id="contact" maxlength="60" placeholder="微信号或手机号"></label><p class="h">能打开这个网页的人都会看到联系方式。</p>
+<label class="f">描述<textarea id="descr" rows="4" maxlength="1000"></textarea></label>
+<label class="f">联系方式<input id="contact" maxlength="60" placeholder="微信号或手机号"></label><p class="h">只有登录的用户能看到联系方式。</p>
 <p class="err" id="pe" role="alert" hidden></p><div class="act"><button class="pri" id="save">发布</button></div></form></dialog>
-<dialog id="ask" aria-labelledby="at"><div class="in"><h2 id="at" style="margin:0;font-size:20px;line-height:1.4"></h2><div class="act"><button class="pri" id="yes"></button><button data-x>取消</button></div></div></dialog>
+<dialog id="ask" aria-labelledby="at"><div class="in"><h2 id="at" style="margin:0;font-size:20px;line-height:1.4"></h2><label class="f" id="rl" style="display:block;margin-top:12px">原因<textarea id="reason" rows="3" maxlength="200"></textarea></label><div class="act"><button class="pri" id="yes"></button><button data-x>取消</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script>
-{
-const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CATS=['数码','家具','家电','书籍','运动','乐器','服饰','母婴','其他'],CONDS=['全新','几乎全新','轻微使用痕迹','明显使用痕迹'],F=['title','price','orig','cat','cond','place','desc','contact'];
-// 示例商品的插图：[底色, 图形]
-const ART={
-bike:['#8fd0e8','<ellipse cx="100" cy="164" rx="82" ry="7" fill="#5ba7c4"/><g fill="none" stroke="#25303a" stroke-width="7"><circle cx="52" cy="128" r="33"/><circle cx="148" cy="128" r="33"/></g><g fill="none" stroke="#fff" stroke-width="1.5"><path d="M52 98v60M22 128h60M148 98v60M118 128h60"/></g><path d="M52 128 80 80h54L98 128H52M80 80l18 48M134 80l14 48M134 80l-6-22" fill="none" stroke="#e0383b" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 72 80 80M62 68h30M128 58h-14M128 58q18-4 20 10" fill="none" stroke="#25303a" stroke-width="8" stroke-linecap="round"/><circle cx="98" cy="128" r="9" fill="#25303a"/>'],
-lamp:['#f5b83d','<path d="M62 62 20 200h140L132 62z" fill="#ffe08a"/><ellipse cx="98" cy="172" rx="46" ry="9" fill="#d08f1c"/><path d="M98 168V60" stroke="#6b3b1d" stroke-width="8"/><path d="M58 168q40-22 80 0z" fill="#8a4d26"/><path d="M72 24h52l24 52H48z" fill="#1f6f78"/><path d="M104 24h20l24 52h-32z" fill="#185860"/><ellipse cx="98" cy="76" rx="50" ry="6" fill="#fff5cf"/>'],
-camera:['#ef8f7a','<rect x="30" y="150" width="150" height="10" rx="5" fill="#c9634f"/><path d="M72 58l10-18h38l10 18z" fill="#c9ced2"/><rect x="26" y="56" width="148" height="96" rx="10" fill="#2a2d33"/><path d="M26 56h148v20H26z" fill="#dfe3e6"/><rect x="36" y="46" width="24" height="11" rx="3" fill="#aab0b5"/><circle cx="100" cy="108" r="38" fill="#c9ced2"/><circle cx="100" cy="108" r="31" fill="#15171b"/><circle cx="100" cy="108" r="20" fill="#2d5c8c"/><circle cx="92" cy="99" r="7" fill="#bfe0f5"/><circle cx="156" cy="66" r="5" fill="#e0383b"/>'],
-chair:['#a9c8a0','<ellipse cx="104" cy="178" rx="64" ry="7" fill="#7da574"/><path d="M62 118 52 176M142 118l10 58M80 118l-4 48M126 118l4 48" stroke="#7c4a22" stroke-width="8" stroke-linecap="round"/><path d="M60 24q42-12 84 0l-6 84H66z" fill="#d9793b"/><path d="M118 20q14 1 26 4l-6 84h-20z" fill="#b95f28"/><path d="M50 104h104l6 20H44z" fill="#f09a5c"/><path d="M44 124h116v7H44z" fill="#a85523"/>'],
-phones:['#b9a5e0','<path d="M44 118V98a56 56 0 0 1 112 0v20" fill="none" stroke="#2b2540" stroke-width="13"/><path d="M52 86a50 50 0 0 1 96 0" fill="none" stroke="#6a5c92" stroke-width="5"/><rect x="28" y="98" width="38" height="62" rx="17" fill="#fff"/><rect x="134" y="98" width="38" height="62" rx="17" fill="#e4dcf5"/><rect x="54" y="102" width="16" height="54" rx="8" fill="#2b2540"/><rect x="130" y="102" width="16" height="54" rx="8" fill="#2b2540"/><ellipse cx="100" cy="176" rx="74" ry="6" fill="#947dc4"/>'],
-books:['#7fc4bd','<rect x="20" y="166" width="160" height="8" rx="4" fill="#569f98"/><rect x="34" y="138" width="130" height="28" rx="3" fill="#d8423f"/><path d="M150 142h14v20h-14z" fill="#fff3dc"/><rect x="42" y="112" width="116" height="26" rx="3" fill="#f5c037"/><path d="M42 116h12v18H42z" fill="#fff3dc"/><rect x="30" y="84" width="124" height="28" rx="3" fill="#27477a"/><path d="M142 88h12v20h-12z" fill="#fff3dc"/><path d="M50 98h60M66 125h64M52 152h62" stroke="#fff" stroke-width="4"/><path d="M58 80 74 34l70 24-10 28z" fill="#f28b5b"/><path d="M74 34l70 24-3 8-70-24z" fill="#fff3dc"/>'],
-guitar:['#f2a65a','<g transform="rotate(28 100 100)"><rect x="93" y="2" width="14" height="96" fill="#4a2a17"/><rect x="88" y="-8" width="24" height="24" rx="4" fill="#2f190d"/><path d="M100 84c28 0 34 14 30 28-3 10 14 18 12 42-2 22-20 32-42 32s-40-10-42-32c-2-24 15-32 12-42-4-14 2-28 30-28z" fill="#b5482a"/><path d="M100 90c22 0 27 11 24 22-3 12 13 20 11 41-2 18-17 26-35 26z" fill="#cf6038"/><circle cx="100" cy="124" r="15" fill="#2f190d"/><rect x="84" y="156" width="32" height="7" rx="2" fill="#2f190d"/><path d="M96 12v146M100 12v146M104 12v146" stroke="#f8e7c6" stroke-width="1"/></g>'],
-cooker:['#f4c6cd','<ellipse cx="100" cy="170" rx="70" ry="7" fill="#d9979f"/><path d="M32 82h136v56q0 28-28 28H60q-28 0-28-28z" fill="#fff"/><path d="M138 82h30v56q0 28-28 28h-14q12-10 12-28z" fill="#e2e5ea"/><path d="M36 82q4-42 64-42t64 42z" fill="#dfe3e8"/><rect x="28" y="78" width="144" height="9" rx="4" fill="#9aa2ac"/><rect x="84" y="30" width="32" height="13" rx="6" fill="#3a3f47"/><rect x="70" y="104" width="60" height="38" rx="6" fill="#3a3f47"/><path d="M80 116h26" stroke="#ff9b5e" stroke-width="5"/><circle cx="118" cy="129" r="5" fill="#e0383b"/>']};
-const none='<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M60 78h80l10 74H50z" fill="none" stroke="#a5857d" stroke-width="6"/><path d="M80 90V68a20 20 0 0 1 40 0v22" fill="none" stroke="#a5857d" stroke-width="6"/></svg>';
-let db,assets,uid=null,items=[],favs=new Set,ready=false,failed='',tab='all',cat='',edit=null,shots=[],busy=0,cur=null;
-const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
-const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,2600)};
-const money=n=>+n===0?'免费送':'¥'+Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
-const art=i=>ART[i.art]?`<svg viewBox="0 0 200 200" aria-hidden="true" style="background:${ART[i.art][0]}">${ART[i.art][1]}</svg>`:none;
-const pics=i=>(i.photos||[]).length?i.photos.map(p=>`<img src="/_blob/${encodeURIComponent(p)}" alt="${E(i.title)}" loading="lazy">`):[art(i)];
-const mine=i=>uid&&i.by===uid;
-const ago=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})};
-const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3 14.5 3 8.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.6C21 14.5 12 20 12 20z"/></svg>';
-const why=e=>e?.code==='quota_exceeded'?'存储空间满了，请先删掉一些旧商品。':e?.code==='invalid_argument'?'你没有修改权限，或内容不符合要求。':'没有保存成功，请稍后再试。';
-function draw(){
- const n={all:items.length,fav:items.filter(i=>favs.has(i.id)).length,mine:items.filter(mine).length};
- $('tabs').innerHTML=[['all','全部'],['fav','收藏'],['mine','我发布的']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l} ${n[k]}</button>`).join('');
- $('cats').innerHTML=['',...CATS].map(c=>`<button data-cat="${c}" aria-pressed="${cat===c}">${c||'所有分类'}</button>`).join('');
- const q=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),s=$('sort').value;
- const l=items.filter(i=>(tab==='all'||(tab==='fav'?favs.has(i.id):mine(i)))&&(!cat||i.cat===cat)&&!($('hide').checked&&i.sold)&&q.every(w=>[i.title,i.desc,i.place,i.cat].join(' ').toLowerCase().includes(w)));
- l.sort((a,b)=>!!a.sold-!!b.sold||(s==='lo'?a.price-b.price:s==='hi'?b.price-a.price:String(b.at).localeCompare(String(a.at))));
- $('count').textContent=failed||(ready?`${l.length} 件商品，${l.filter(i=>!i.sold).length} 件在售`:'正在读取商品…');
- $('smp').hidden=!items.some(i=>i.sample);
- $('grid').innerHTML=l.map(i=>`<article class="card ${i.sold?'sold':''}"><button class="open" data-id="${E(i.id)}"><span class="pic">${pics(i)[0]}${i.sold?'<span class="st">已售出</span>':''}</span><span class="tag">${money(i.price)}</span><span class="t">${E(i.title)}</span><span class="m">${E(i.cond)}，${E(i.place)}${i.sample?'（示例）':''}</span></button><button class="fav" data-fav="${E(i.id)}" aria-pressed="${favs.has(i.id)}" aria-label="收藏 ${E(i.title)}">${heart}</button></article>`).join('');
- const e=$('empty');e.hidden=!ready||l.length>0;
- if(!e.hidden)e.innerHTML=!items.length?'<h2>摊位还空着</h2><p>发布第一件闲置，它就会出现在这里。</p><button class="pri" data-new>发布闲置</button>':tab==='fav'&&!n.fav?'<h2>还没有收藏</h2><p>点商品图右上角的心形，就能在这里找到它。</p>':tab==='mine'&&!n.mine?'<h2>你还没有发布商品</h2><p>发布后可以在这里修改、标记售出或删除。</p><button class="pri" data-new>发布闲置</button>':'<h2>没有找到商品</h2><p>换个关键词，或放宽筛选条件。</p><button data-reset>清除筛选</button>';
-}
-function detail(){
- const i=items.find(x=>x.id===cur);
- if(!i){if(cur&&ready){$('item').close()}return}
- const p=pics(i),own=mine(i)||i.sample;
- $('body').innerHTML=`<div class="hd" style="margin-bottom:14px"><span class="m">${E(i.cat)}${i.sample?'，示例商品':''}</span><button data-x>关闭</button></div><div class="two"><div><div class="gal" tabindex="0" aria-label="商品照片">${p.map(x=>`<span class="pic">${x}</span>`).join('')}</div>${p.length>1?`<p class="h">共 ${p.length} 张，左右滑动查看</p>`:''}</div><div><h2 style="margin:12px 0 0;font-size:24px;line-height:1.35;overflow-wrap:anywhere">${E(i.title)}</h2><p class="big">${money(i.price)}${i.orig?`<s>原价 ${money(i.orig)}</s>`:''}</p><p class="d">${E(i.desc||'卖家没有填写描述。')}</p><dl><dt>成色</dt><dd>${E(i.cond)}</dd><dt>交易地点</dt><dd>${E(i.place)}</dd><dt>发布时间</dt><dd>${ago(i.at)}</dd></dl>${i.sold?'<div class="con"><b>这件商品已售出</b></div>':`<div class="con"><span>联系卖家<br><b>${E(i.contact)}</b></span><button class="pri" data-copy>复制</button></div>`}<div class="act"><button data-fav="${E(i.id)}">${favs.has(i.id)?'取消收藏':'收藏'}</button>${own?`<button data-edit>修改</button><button data-sold>${i.sold?'重新上架':'标记已售'}</button><button data-del>删除</button>`:''}</div></div></div>`;
-}
-const redraw=()=>{draw();if($('item').open)detail()};
-function route(){const m=location.hash.match(/^#item-(.+)$/);if(m){cur=m[1];if(ready&&items.some(i=>i.id===cur)&&!$('post').open){detail();if(!$('item').open)$('item').showModal()}}else{cur=null;if($('item').open)$('item').close()}}
-function confirmBox(t,y,f){$('at').textContent=t;$('yes').textContent=y;$('yes').onclick=()=>{$('ask').close();f()};$('ask').showModal()}
-function shotsUI(){$('shots').innerHTML=shots.map((p,n)=>`<span class="sh"><img src="/_blob/${encodeURIComponent(p)}" alt="照片 ${n+1}"><button type="button" data-rm="${n}" aria-label="移除照片 ${n+1}">×</button></span>`).join('')+(assets?(shots.length+busy<4?`<label class="add">${busy?'上传中…':'添加<br>照片'}<input type="file" id="file" accept="image/*" multiple></label>`:busy?'<span class="h">上传中…</span>':''):'<p class="h">目前不能上传照片，可以先发布文字信息。</p>');$('save').disabled=busy>0}
-const vals=()=>Object.fromEntries(F.map(k=>[k,$(k).value]));
-const fill=o=>F.forEach(k=>$(k).value=o[k]??'');
-function openPost(i,d){
- edit=i?.id||null;$('pt').textContent=$('save').textContent=i?'保存修改':'发布闲置';
- if(d)fill(d);else if(i)fill(i);else fill({cat:CATS[0],cond:CONDS[1],contact:LS('contact')||''});
- shots=[...(d?.photos||i?.photos||[])];$('pe').hidden=true;shotsUI();if(!$('post').open)$('post').showModal()}
-async function shrink(f){const u=URL.createObjectURL(f);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error()),'image/jpeg',.82))}finally{URL.revokeObjectURL(u)}}
-const perr=m=>{$('pe').textContent=m;$('pe').hidden=!m};
-async function write(f,ok){if(!db){toast('还没有连上数据，请稍后再试。');return false}try{await f();if(ok)toast(ok);return true}catch(e){toast(why(e));return false}}
-async function toggleFav(id){if(!uid||!db)return toast('登录后才能收藏。');const r=db.doc(`data/users/${uid}/${id}`),on=favs.has(id);on?favs.delete(id):favs.add(id);redraw();if(!await write(()=>on?r.delete():r.set({at:new Date().toISOString()}))){on?favs.add(id):favs.delete(id);redraw()}}
-$('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');$('cond').innerHTML=CONDS.map(c=>`<option>${c}</option>`).join('');
-$('sort').value=LS('sort')||'new';if(!$('sort').value)$('sort').value='new';
-$('sort').onchange=()=>{LS('sort',$('sort').value);draw()};$('hide').onchange=draw;$('q').oninput=draw;$('sf').onsubmit=e=>{e.preventDefault();$('q').blur()};
-$('sell').onclick=()=>openPost();
-$('clear').onclick=()=>confirmBox('删除所有示例商品？你自己发布的不受影响。','删除示例',()=>write(async()=>{for(const i of items.filter(i=>i.sample))await db.doc('listings/'+i.id).delete()},'示例已清除'));
-$('item').addEventListener('close',()=>{if(location.hash.startsWith('#item-'))location.hash='browse';cur=null});
-document.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b){if(e.target.id==='item')e.target.close();return}
- const d=b.dataset,i=items.find(x=>x.id===cur);
- if('x' in d)b.closest('dialog').close();
- else if(d.tab){tab=d.tab;draw();$('tabs').querySelector(`[data-tab=${tab}]`).focus()}
- else if('cat' in d){cat=d.cat;const s=$('cats').scrollLeft;draw();$('cats').scrollLeft=s;$('cats').querySelector(`[data-cat="${cat}"]`).focus({preventScroll:true})}
- else if('new' in d)openPost();
- else if('reset' in d){$('q').value='';cat='';tab='all';$('hide').checked=false;draw()}
- else if(d.fav)toggleFav(d.fav);
- else if(d.id)location.hash='item-'+d.id;
- else if('rm' in d){shots.splice(+d.rm,1);shotsUI()}
- else if(!i)return;
- else if('copy' in d){try{await navigator.clipboard.writeText(i.contact);toast('已复制联系方式')}catch{toast('复制失败，请手动选中复制。')}}
- else if('edit' in d){$('item').close();openPost(i)}
- else if('sold' in d)write(()=>db.doc('listings/'+i.id).update({sold:!i.sold}),i.sold?'已重新上架':'已标记售出');
- else if('del' in d)confirmBox(`删除“${i.title}”？删除后无法恢复。`,'删除',async()=>{if(await write(()=>db.doc('listings/'+i.id).delete(),'已删除'))for(const p of i.photos||[])assets?.delete(p).catch(()=>{})});
-});
-$('shots').addEventListener('change',async e=>{
- const fs=[...e.target.files].slice(0,4-shots.length-busy);perr('');busy+=fs.length;shotsUI();
- for(const f of fs){try{const r=await assets.upload(await shrink(f));shots.push(r.id)}catch(x){perr(x?.code==='unsupported_type'&&x.message||`“${f.name}”没有上传成功，请换一张 JPG 或 PNG 图片。`)}busy--;shotsUI()}});
-$('pf').onsubmit=async e=>{
- e.preventDefault();if(busy||$('save').disabled)return;const v=vals(),num=s=>s.trim()===''?null:/^\d+(\.\d{1,2})?$/.test(s.trim())?+s:NaN;F.forEach(k=>v[k]=v[k].trim());
- v.price=num(v.price);v.orig=num(v.orig);
- const bad=!v.title?['title','请填写标题。']:v.price===null||isNaN(v.price)?['price','售价请填数字，例如 120。']:Number.isNaN(v.orig)?['orig','原价请填数字，或留空。']:!v.place?['place','请填写交易地点。']:!v.contact?['contact','请填写联系方式，买家才能找到你。']:null;
- if(bad){perr(bad[1]);$(bad[0]).focus();return}
- if(!db)return perr('还没有连上数据，内容已保留，请稍后再试。');
- $('save').disabled=true;perr('');
- try{if(edit)await db.doc('listings/'+edit).update({...v,photos:shots});else await db.doc('listings/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({...v,photos:shots,sold:false,by:uid,at:new Date().toISOString()});
-  LS('contact',v.contact);const was=edit;edit=null;$('pf').reset();shots=[];$('post').close();if(!was){tab='all';cat='';$('q').value=''}draw();toast(was?'已保存修改':'发布成功')}
- catch(x){perr(why(x))}finally{$('save').disabled=false}};
-addEventListener('hashchange',route);
-const hot=window.claude?.hot;
-hot?.snapshot(()=>({open:$('post').open,edit,draft:{...vals(),photos:shots},q:$('q').value,tab,cat,hide:$('hide').checked}));
-const start=d=>{$('q').value=d?.q||'';tab=d?.tab||'all';cat=d?.cat||'';$('hide').checked=!!d?.hide;if(d?.open)openPost(d.edit?{id:d.edit}:null,d.draft);draw()};
-hot?.ready?hot.ready(start):start(hot?.data);
-(async()=>{
- const slow=setTimeout(()=>{if(!ready){failed='暂时读不到商品，正在继续尝试…';draw()}},10000);
- const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
- use('assets').then(a=>{assets=a;if($('post').open)shotsUI()});
- const [d,u]=await Promise.all([use('db'),use('user')]);
- if(!d){clearTimeout(slow);failed='读不到商品数据。请登录 Claude 后打开这个网页。';draw();return}
- db=d;try{uid=await u?.id()??null}catch{}
- const dead=()=>{clearTimeout(slow);failed='和数据的连接断开了，请刷新网页。';draw()};
- db.collection('listings').onSnapshot(s=>{items=s.docs.map(x=>({...x.data(),id:x.id}));if(!s.metadata?.fromCache||items.length){ready=true;failed='';clearTimeout(slow)}redraw();route()},dead);
- if(uid)db.collection('data/users/'+uid).onSnapshot(s=>{favs=new Set(s.docs.map(x=>x.id));redraw()},()=>{});
-})();
-}
-</script></body></html>
+<script src="config.js"></script><script src="backend.js"></script><script src="app.js"></script></body></html>
